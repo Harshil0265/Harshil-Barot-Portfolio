@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { EDUCATION, EXPERIENCE, PROFILE, PROJECTS, SOCIALS, TOOLKIT, projectBySlug } from '../data'
+import { ABOUT, EDUCATION, EXPERIENCE, FAQ, PROFILE, PROJECTS, SOCIALS, TOOLKIT, projectBySlug } from '../data'
 import { lockScroll } from '../motion'
 import ContactForm from './ContactForm'
 import { Arrow } from './ui'
@@ -56,14 +56,24 @@ function StudioCta() {
   return (
     <div className="studio-cta">
       <div className="studio-cta__txt">
-        <span className="studio-cta__k">Have something in mind?</span>
-        <p className="studio-cta__t">Let’s make the next one yours.</p>
+        <div className="studio-cta__top">
+          <span className="studio-cta__k">
+            <i className="studio-cta__dot" aria-hidden="true" />
+            Ready to grow?
+          </span>
+          <span className="studio-cta__k">Replies within a day</span>
+        </div>
+        <p className="studio-cta__t">
+          <span>You bring the vision.</span>
+          <span>We’ll stand with you until it grows.</span>
+        </p>
       </div>
       <div className="studio-cta__row">
         <a className="studio-cta__btn" href={PROFILE.company.contact} target="_blank" rel="noreferrer">
-          Start a project
+          Start the conversation
+          <Arrow />
         </a>
-        <a className="studio-cta__alt" href={PROFILE.company.url} target="_blank" rel="noreferrer">
+        <a className="studio-cta__ghost" href={PROFILE.company.url} target="_blank" rel="noreferrer">
           See the studio
         </a>
       </div>
@@ -119,76 +129,100 @@ function AboutView({ onPick, onView }) {
   const { company } = PROFILE
   return (
     <>
-      <h2 className="view__title">I build websites and products for founders who are ready to grow.</h2>
+      <h2 className="view__title">{ABOUT.title}</h2>
       <div className="view__body">
         <p>
-          I’m Harshil. I started building for the web while studying computer science, shipped real products for real
-          businesses before I graduated, and never stopped. Today I run{' '}
+          I’m Harshil, founder of{' '}
           <a href={company.url} target="_blank" rel="noreferrer">
             {company.name}
           </a>
-          , a studio for products, brands and growth under one roof.
+          {ABOUT.studio}
         </p>
-        <p>
-          Most of my clients are startups and growing local businesses, from immigration consultancies and cafe chains to
-          coaching institutes and uniform suppliers, ready to launch or level up online.
-        </p>
+        <p>{ABOUT.clients}</p>
       </div>
       <dl className="facts">
         <div>
-          <dt>Selected clients</dt>
-          <dd className="facts__links">
-            {PROJECTS.map((p, i) => (
-              <span key={p.slug}>
-                <button onClick={() => onPick(p.slug)}>{p.title}</button>
-                {i < PROJECTS.length - 1 ? ', ' : ''}
-              </span>
-            ))}
-          </dd>
-        </div>
-        <div>
           <dt>Experience</dt>
-          <dd>
+          <dd className="facts__stack">
             {EXPERIENCE.map((e) => (
-              <span className="facts__line" key={e.company}>
-                {e.role}, {e.company}
-              </span>
+              <div className="facts__item" key={e.company}>
+                <span>
+                  <span className="facts__main">{e.role}</span>
+                  <span className="facts__sub">
+                    {e.company}, {e.place}
+                  </span>
+                </span>
+                <span className="facts__meta">{e.period}</span>
+              </div>
             ))}
           </dd>
         </div>
         <div>
-          <dt>Toolkit</dt>
-          <dd>{TOOLKIT.join(', ')}</dd>
+          <dt>Expertise</dt>
+          <dd>
+            <ul className="facts__tags">
+              {TOOLKIT.map((t) => (
+                <li key={t}>{t}</li>
+              ))}
+            </ul>
+          </dd>
+        </div>
+        <div>
+          <dt>Selected clients</dt>
+          <dd>
+            <ul className="facts__tags facts__tags--links">
+              {PROJECTS.map((p) => (
+                <li key={p.slug}>
+                  <button onClick={() => onPick(p.slug)}>{p.title}</button>
+                </li>
+              ))}
+            </ul>
+          </dd>
         </div>
         <div>
           <dt>Education</dt>
           <dd>
-            {EDUCATION.title}, {EDUCATION.place}
+            <div className="facts__item">
+              <span>
+                <span className="facts__main">{EDUCATION.title}</span>
+                <span className="facts__sub">{EDUCATION.place}</span>
+              </span>
+              <span className="facts__meta">{EDUCATION.period}</span>
+            </div>
           </dd>
         </div>
         <div>
           <dt>Elsewhere</dt>
-          <dd className="facts__links">
-            {SOCIALS.map((s, i) => (
-              <span key={s.label}>
-                {i > 0 && ', '}
-                <a href={s.href} target="_blank" rel="noreferrer">
-                  {s.label}
-                </a>
-              </span>
+          <dd className="facts__links facts__row">
+            {SOCIALS.map((s) => (
+              <a key={s.label} href={s.href} target="_blank" rel="noreferrer">
+                {s.label}
+              </a>
             ))}
           </dd>
         </div>
         <div>
           <dt>Contact</dt>
-          <dd className="facts__links">
-            <button onClick={() => onView('contact')}>Send me a message</button>,{' '}
-            <a href={PROFILE.resume} target="_blank" rel="noreferrer">
-              Résumé
-            </a>
+          <dd className="facts__links facts__row">
+            <button onClick={() => onView('contact')}>Send me a message</button>
+            <a href={`mailto:${PROFILE.email}`}>{PROFILE.email}</a>
           </dd>
         </div>
       </dl>
+      <section className="faq" aria-labelledby="faq-title">
+        <h3 className="faq__title" id="faq-title">
+          Questions, answered
+        </h3>
+        {FAQ.map(({ q, a }) => (
+          <details className="faq__item" key={q}>
+            <summary>
+              <span>{q}</span>
+              <i className="faq__icon" aria-hidden="true" />
+            </summary>
+            <p>{a}</p>
+          </details>
+        ))}
+      </section>
       <StudioCta />
     </>
   )
@@ -330,7 +364,7 @@ export default function Box({ state, onView, onPick, onClose }) {
           <AboutView onPick={onPick} onView={onView} />
         </View>
         <View name="contact" active={view === 'contact'} onClose={onClose} side={<span className="view__label">{LABELS.contact}</span>}>
-          <ContactForm onClose={onClose} />
+          <ContactForm onClose={onClose} active={view === 'contact'} />
         </View>
         {project && (
           <View name="project" active={view === 'project'} onClose={onClose} side={<ProjectActions project={project} />}>

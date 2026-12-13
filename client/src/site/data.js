@@ -10,7 +10,6 @@ export const PROFILE = {
   email: site.email,
   phone: site.phone,
   phoneHref: `tel:${site.phoneE164}`,
-  resume: '/Harshil_Barot_Resume.pdf',
   // The hero line; it runs on into "Akshar Nirmaan. Scroll to fly through the work."
   intro:
     'A young entrepreneur helping startups and growing businesses launch faster and grow online, with websites, products and brands that win customers. Founder of',
@@ -196,25 +195,62 @@ export const EXPERIENCE = [
     place: 'Vadodara',
     note: 'Web development, branding and marketing automation for growing businesses.',
   },
-  {
-    period: 'Dec 2025 — May 2026',
-    role: 'Web Development Intern',
-    company: 'Pax Immigration',
-    place: 'Remote',
-    note: 'Built the Pax Immigration platform end to end on the MERN stack.',
-  },
-  {
-    period: 'May — Jul 2025',
-    role: 'Intern',
-    company: 'Nobel Learning PBC',
-    place: 'Remote',
-    note: 'Web design, troubleshooting, and pitching ideas to a distributed team.',
-  },
 ]
 
-export const TOOLKIT = ['React', 'Next.js', 'TypeScript', 'Node.js', 'Express', 'MongoDB', 'PostgreSQL', 'Tailwind CSS', 'Figma', 'AWS']
+export const TOOLKIT = [
+  'Business strategy',
+  'Brand strategy & identity',
+  'Go-to-market planning',
+  'Sales & business development',
+  'Strategic partnerships',
+  'Local & offline marketing',
+  'Digital marketing',
+  'SEO & performance marketing',
+  'Marketing automation',
+  'AI-driven growth',
+  'Client relationships',
+  'Team leadership',
+]
 
 export const EDUCATION = { title: 'B.Tech, Computer Science & Engineering', place: 'GSFC University', period: '2022 — 2026' }
+
+// The About copy. `studio` follows the company name, which the page links.
+export const ABOUT = {
+  title: 'I help founders turn ambitious ideas into businesses that grow.',
+  studio:
+    ', a growth studio that brings strategy, brand and technology under one roof. I work with founders from the first idea through launch and scale, and help their businesses grow both online and offline: sharpening the positioning, building the brand, driving sales on the ground through local marketing and partnerships, and building the digital presence that wins customers and keeps them.',
+  clients:
+    'I partner with businesses of every size and in every industry, from early-stage startups finding their first customers to established companies ready for their next stage of growth. Every engagement starts with the business goal and is judged by the growth it delivers.',
+}
+
+// Questions people (and answer engines) ask. Shown in About, and marked up as
+// FAQPage in the home page's structured data: keep every answer true to the site.
+export const FAQ = [
+  {
+    q: 'Who is Harshil Barot?',
+    a: `Harshil Barot is an entrepreneur from Vadodara, Gujarat, India, and the founder of ${site.company.name}, a growth studio that brings strategy, brand and technology under one roof, working with founders from the first idea through launch and scale.`,
+  },
+  {
+    q: `What is ${site.company.name}?`,
+    a: `${site.company.name} is the growth studio Harshil Barot founded in 2026. It helps businesses grow online and offline, with business strategy, brand identity, websites and platforms, digital marketing, SEO, marketing automation and AI tooling.`,
+  },
+  {
+    q: 'What services does Harshil Barot offer?',
+    a: 'Business strategy, brand strategy and identity, go-to-market planning, sales and business development, local and offline marketing, digital and performance marketing, SEO, marketing automation, and websites, web apps and online stores built end to end.',
+  },
+  {
+    q: 'Which industries does Harshil Barot work with?',
+    a: 'Businesses of every size and industry, from early-stage startups to established companies. Clients include AN Uniforms (B2B apparel), Pax Immigration (immigration services), ChaiBugs Cafe (food and beverage), ShabdSetu (education) and Ripper (media tools).',
+  },
+  {
+    q: `Does ${site.company.name} help businesses grow offline as well as online?`,
+    a: 'Yes. Alongside the brand and the digital presence, Harshil Barot and the studio help businesses drive sales on the ground through local marketing, partnerships and business development.',
+  },
+  {
+    q: 'How do I start a project with Harshil Barot?',
+    a: `Send a brief through the “Start a project” form on ${site.siteUrl.replace('https://', '')}, which takes about a minute, or email ${site.email}. Harshil reads every brief personally and replies within a day.`,
+  },
+]
 
 export const TESTIMONIALS = [
   {
