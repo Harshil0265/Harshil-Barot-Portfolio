@@ -58,20 +58,44 @@ exports.list = async (req, res) => {
   res.json({ items, total, page, pages: Math.max(1, Math.ceil(total / limit)) })
 }
 
-// Admin: counts for the header and the filters.
+const DAY = 24 * 60 * 60 * 1000
+const TREND_DAYS = 14
+const TZ = 'Asia/Kolkata'
+
+// Admin: counts for the header and the filters, plus the dashboard's insights.
 exports.stats = async (req, res) => {
   const [row] = await Inquiry.aggregate([
     {
       $facet: {
         byStatus: [{ $group: { _id: '$status', n: { $sum: 1 } } }],
         week: [{ $match: { createdAt: { $gte: new Date(Date.now() - WEEK) } } }, { $count: 'n' }],
+        daily: [
+          { $match: { createdAt: { $gte: new Date(Date.now() - (TREND_DAYS + 1) * DAY) } } },
+          { $group: { _id: { $dateToString: { format: '%Y-%m-%d', date: '$createdAt', timezone: TZ } }, n: { $sum: 1 } } },
+        ],
+        needs: [{ $unwind: '$services' }, { $group: { _id: '$services', n: { $sum: 1 } } }, { $sort: { n: -1 } }],
+        budgets: [{ $group: { _id: '$budget', n: { $sum: 1 } } }],
+        reply: [
+          { $match: { repliedAt: { $type: 'date' } } },
+          { $group: { _id: null, avg: { $avg: { $subtract: ['$repliedAt', '$createdAt'] } } } },
+        ],
+        oldestOpen: [{ $match: { status: { $in: ['new', 'read'] } } }, { $sort: { createdAt: 1 } }, { $limit: 1 }, { $project: { createdAt: 1 } }],
       },
     },
   ])
   const counts = Object.fromEntries(STATUSES.map((s) => [s, 0]))
   for (const { _id, n } of row.byStatus) if (_id in counts) counts[_id] = n
   const total = STATUSES.reduce((sum, s) => sum + counts[s], 0)
-  res.json({ ...counts, total, week: row.week[0]?.n || 0 })
+  res.json({
+    ...counts,
+    total,
+    week: row.week[0]?.n || 0,
+    daily: Object.fromEntries(row.daily.map(({ _id, n }) => [_id, n])),
+    needs: row.needs.map(({ _id, n }) => ({ label: _id, n })),
+    budgets: Object.fromEntries(row.budgets.map(({ _id, n }) => [_id || '', n])),
+    avgReplyMs: row.reply[0]?.avg ?? null,
+    oldestOpenAt: row.oldestOpen[0]?.createdAt ?? null,
+  })
 }
 
 exports.get = async (req, res) => {

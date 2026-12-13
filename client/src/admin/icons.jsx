@@ -19,6 +19,10 @@ const paths = {
   close: 'M6 6l12 12M18 6 6 18',
   inbox: 'M3 13h5l1.5 3h5L16 13h5M5.5 5h13L21 13v6H3v-6z',
   alert: 'M12 4 2.5 20h19L12 4Zm0 6v4m0 3h.01',
+  up: 'm6 15 6-6 6 6',
+  down: 'm6 9 6 6 6-6',
+  clock: 'M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17ZM12 7.5V12l3 2',
+  chart: 'M4 20h16M7 16v-4m5 4V8m5 8v-6',
 }
 
 export default function Icon({ name, className = '' }) {
