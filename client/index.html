@@ -25,14 +25,34 @@
     />
     <link rel="preload" as="image" href="/portrait-particles.webp" type="image/webp" />
     <script>
-      // Paint the dark theme before the app mounts.
+      // Paint the dark theme before the app mounts, and tell the CSS that
+      // JavaScript runs (the app replaces the page's static content below).
       var path = location.pathname
+      document.documentElement.classList.add('js')
       if (path === '/' || path === '/work' || path === '/admin' || path.indexOf('/work/') === 0) document.documentElement.classList.add('is-site')
     </script>
+    <style>
+      /* The page's content as plain HTML (src/site/seo.js), for crawlers, link
+         previews and visitors without JavaScript. With JavaScript it stays out
+         of sight until the app takes its place. */
+      .js .seo-doc { position: absolute; width: 1px; height: 1px; margin: 0; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+      html:not(.js), html:not(.js) body { margin: 0; background: #0a0a0a; }
+      .seo-doc { max-width: 720px; margin: 0 auto; padding: 56px 24px 72px; background: #0a0a0a; color: #ededed; font: 17px/1.65 'Inter Tight', system-ui, -apple-system, 'Segoe UI', sans-serif; }
+      .seo-doc h1, .seo-doc h2 { font-family: 'Playfair Display', Georgia, serif; font-weight: 400; line-height: 1.15; }
+      .seo-doc h1 { font-size: clamp(40px, 8vw, 64px); margin: 8px 0 16px; }
+      .seo-doc h2 { font-size: 28px; margin: 56px 0 12px; }
+      .seo-doc h3 { font-size: 18px; margin: 28px 0 6px; }
+      .seo-doc p, .seo-doc dd, .seo-doc li { color: #c9c9c9; }
+      .seo-doc dt { margin-top: 12px; color: #ededed; font-weight: 600; }
+      .seo-doc dd { margin: 0; }
+      .seo-doc a { color: inherit; text-underline-offset: 4px; }
+      .seo-doc blockquote { margin: 24px 0 8px; font-style: italic; }
+      .seo-doc figure { margin: 0 0 24px; }
+      .seo-doc footer { margin-top: 64px; padding-top: 24px; border-top: 1px solid #262626; font-size: 14px; }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
-    <!--seo:body-->
+    <div id="root"><!--seo:body--></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

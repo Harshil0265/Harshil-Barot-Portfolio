@@ -91,17 +91,50 @@ Name, email, phone, socials and the contact form's choices live in
 copy live in `client/src/site/data.js`. Each project has a slug, its copy, and
 `shots: [desktop, mobile]`, the number of gallery images in
 `client/public/work/<slug>/`. A new project's slug also goes in both
-`/work/:slug(...)` lists in `vercel.json` and in `client/public/sitemap.xml`,
-and it needs a preview image in `client/public/og/`. The brand generators are
+`/work/:slug(...)` lists in `vercel.json`, and it needs a preview image in
+`client/public/og/`; the sitemap and the AI summaries pick it up on their own.
+The About FAQ (`FAQ` in `data.js`) is also the home page's FAQPage structured
+data, so keep every answer true to the site. The brand generators are
 described in `client/scripts/brand/README.md`.
 
-## SEO and link previews
+## SEO, answer engines and AI search
 
-Titles, descriptions, Open Graph and X tags and structured data for every page
-are defined in `client/src/site/seo.js`. Link previews and crawlers read raw HTML
-without running JavaScript, so the build writes those tags into one HTML file per
-page (`dist/index.html`, `dist/work.html`, `dist/work/<slug>.html`) and
-`vercel.json` routes each address to its file.
+Everything search engines, answer engines (Google's AI Overviews, ChatGPT,
+Perplexity, Claude) and link previews read is generated from `data.js` and
+`shared/site.json` by `client/src/site/seo.js`, so it can't drift from the site.
+Link previews and most AI crawlers read raw HTML without running JavaScript, so
+the build writes one HTML file per page (`dist/index.html`, `dist/work.html`,
+`dist/work/<slug>.html`) and `vercel.json` routes each address to its file. Each
+page carries:
+
+- its title, description, canonical URL, Open Graph and X tags, and local
+  (geo) tags for Vadodara;
+- one JSON-LD graph: Harshil (Person), Akshar Nirmaan (Organization, with
+  its services), the website, the page and its breadcrumbs, and on the home
+  page the FAQ (FAQPage);
+- the page's full content as plain HTML inside `#root`: who Harshil is, the
+  services, case studies, client words, FAQ and contact. Crawlers and
+  visitors without JavaScript read it; the app replaces it when it starts,
+  and `index.html` keeps it out of sight until then.
+
+The build also writes, at the site's root:
+
+| File | For |
+| --- | --- |
+| `sitemap.xml` | Every page, with its images and the build date |
+| `robots.txt` | Welcomes search and AI crawlers by name; keeps `/admin` and `/api/` out |
+| `llms.txt` | A short, factual brief for AI assistants ([llmstxt.org](https://llmstxt.org)) |
+| `llms-full.txt` | The whole site in one Markdown file |
+| `404.html` | A real "not found" page that links back in |
+| `admin.html` | The inbox, never indexed |
+
+`npm run dev` serves the same files. The old developer résumé PDF in
+`client/public/` is no longer linked and is sent with `X-Robots-Tag: noindex`.
+
+After deploying, add the site to [Google Search Console](https://search.google.com/search-console)
+and [Bing Webmaster Tools](https://www.bing.com/webmasters) (Bing also feeds
+ChatGPT search and Copilot), submit `https://harshilbarot.in/sitemap.xml` in
+both, and check a page with the [Rich Results Test](https://search.google.com/test/rich-results).
 
 ## Music
 

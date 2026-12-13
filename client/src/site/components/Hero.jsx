@@ -111,7 +111,9 @@ export default function Hero({ intro }) {
           <h1 className="hero__name" ref={name} aria-label={PROFILE.name}>
             {NAME.map((ch, i) =>
               ch === ' ' ? (
-                <span key={i} className="hero__space" aria-hidden="true" />
+                // A real space (it collapses inside the fixed-width box), so
+                // search engines read the heading as "Harshil Barot".
+                <span key={i} className="hero__space" aria-hidden="true">{' '}</span>
               ) : (
                 <span key={i} className="hero__char" aria-hidden="true">
                   {ch}
