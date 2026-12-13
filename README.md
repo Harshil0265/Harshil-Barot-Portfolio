@@ -105,10 +105,11 @@ page (`dist/index.html`, `dist/work.html`, `dist/work/<slug>.html`) and
 
 ## Music
 
-Chopin, Nocturne in E-flat major, Op. 9 No. 2, played by Frank Lévy for
-Musopen's "Set Chopin Free" project, released into the public domain
-([source](https://commons.wikimedia.org/wiki/File:Chopin_-_Nocturne_No._2_in_E-flat_major,_Op._9_No._2_(Frank_Levy).flac)).
-It fades in on the visitor's first click, tap or key press, never on load,
+Bach, Prelude No. 1 in C major, BWV 846, played by Kimiko Ishizaka for the
+Open Well-Tempered Clavier, released under CC0
+([source](https://commons.wikimedia.org/wiki/File:Kimiko_Ishizaka_-_Bach_-_Well-Tempered_Clavier,_Book_1_-_01_Prelude_No._1_in_C_major,_BWV_846.ogg)).
+`client/public/audio/` holds it as Opus (WebM) and AAC (M4A) at about 112 kbps,
+trimmed for a seamless loop and levelled to -20 LUFS. It fades in on the visitor's first click, tap or key press, never on load,
 remembers when someone turns it off, and pauses in background tabs.
 
 ## Deploying

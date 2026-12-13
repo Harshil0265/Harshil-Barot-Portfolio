@@ -43,9 +43,6 @@ export default function Footer({ base }) {
           <a className="h-link" href={PROFILE.phoneHref}>
             {PROFILE.phone}
           </a>
-          <a className="h-link" href={PROFILE.resume} target="_blank" rel="noreferrer">
-            Résumé
-          </a>
         </div>
         <div className="ftr__col">
           <span className="lbl">Navigation</span>
@@ -77,7 +74,7 @@ export default function Footer({ base }) {
       <div className="ftr__base">
         <span>&copy; {new Date().getFullYear()} {PROFILE.name}. All rights reserved.</span>
         <span>
-          Music: {TRACK.composer.split(' ').pop()}, Nocturne Op. 9 No. 2, played by {TRACK.performer} ({TRACK.credit})
+          Music: {TRACK.composer.split(' ').pop()}, {TRACK.short}, played by {TRACK.performer} ({TRACK.credit})
         </span>
         <span>Designed &amp; developed by Harshil, in Vadodara.</span>
       </div>

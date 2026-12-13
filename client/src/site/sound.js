@@ -1,24 +1,26 @@
 import { useSyncExternalStore } from 'react'
 
-// Background music: Chopin's Nocturne in E-flat major, Op. 9 No. 2, played by
-// Frank Lévy for Musopen's "Set Chopin Free" project and released into the
-// public domain. One player for the whole visit, so it carries on across pages.
+// Background music: Bach's Prelude No. 1 in C major, BWV 846, played by Kimiko
+// Ishizaka for the Open Well-Tempered Clavier and released under CC0 (public
+// domain dedication). Trimmed for a seamless loop and levelled to -20 LUFS.
+// One player for the whole visit, so it carries on across pages.
 //
 // Browsers only allow sound once the visitor has interacted with the page, so
 // it fades in on the first click, tap or key press, unless they switched it
 // off on an earlier visit. It pauses while the tab is hidden.
 
 export const TRACK = {
-  title: 'Nocturne in E-flat major, Op. 9 No. 2',
-  composer: 'Frédéric Chopin',
-  performer: 'Frank Lévy',
-  credit: 'Musopen, public domain',
+  title: 'Prelude No. 1 in C major, BWV 846',
+  short: 'Prelude in C major',
+  composer: 'Johann Sebastian Bach',
+  performer: 'Kimiko Ishizaka',
+  credit: 'CC0, public domain',
 }
 
 // Opus where supported (Chrome, Firefox, Edge), AAC otherwise (Safari, iOS).
 const SOURCES = [
-  ['/audio/nocturne-op9-no2.webm', 'audio/webm; codecs="opus"'],
-  ['/audio/nocturne-op9-no2.m4a', 'audio/mp4; codecs="mp4a.40.2"'],
+  ['/audio/bach-prelude-c-major.webm', 'audio/webm; codecs="opus"'],
+  ['/audio/bach-prelude-c-major.m4a', 'audio/mp4; codecs="mp4a.40.2"'],
 ]
 const VOLUME = 0.5
 const FADE_IN = 2.6
@@ -57,9 +59,14 @@ function savePref(value) {
 function ensureAudio() {
   if (audio) return audio
   audio = new Audio()
-  const el = audio
-  const [src] = SOURCES.find(([, type]) => el.canPlayType(type)) || SOURCES[SOURCES.length - 1]
-  audio.src = src
+  // <source> children, not a single src: the browser skips formats it can't
+  // play and, if a file fails to load, moves on to the next one by itself.
+  for (const [src, type] of SOURCES) {
+    const source = document.createElement('source')
+    source.src = src
+    source.type = type
+    audio.appendChild(source)
+  }
   audio.loop = true
   audio.preload = 'auto'
   // Fades run through Web Audio: iOS ignores element.volume.
@@ -113,6 +120,9 @@ function start() {
     (err) => {
       // AbortError: a pause() overtook this play(); not a refusal.
       if (err?.name === 'AbortError') return true
+      // NotSupportedError: no file could be loaded. NotAllowedError: the
+      // browser wants a click first. Either way the button goes back to Off.
+      if (err?.name === 'NotSupportedError') console.warn('Background music could not be loaded:', SOURCES.map(([src]) => src).join(', '))
       audible = false
       return false
     },
