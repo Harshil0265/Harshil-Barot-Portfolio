@@ -14,6 +14,12 @@ For exact code changes use `git show <commit>`.
   Search Console), Google Business Profile for Akshar Nirmaan, and links to the
   site from every social bio and aksharnirmaan.com. DNS is at GoDaddy.
 
+## 2026-12-19: Search Console and Vercel Web Analytics
+
+- The site is verified in Google Search Console with an HTML file in `client/public/`,
+  and the sitemap is submitted. Bing import and links from other sites are still to do.
+- Page views are counted by `@vercel/analytics`; the numbers are in the Vercel dashboard.
+
 ## 2026-12-19: Patel Foods added, first in the list
 
 - Cover composed from the client's own logo, mandala and dish photos; gallery shots

@@ -27,6 +27,7 @@ and `README.md` only for setup, inquiry flow or environment variables.
 | Admin dashboard | `client/src/admin/Inbox.jsx` (976: `Hero`, `Kpis`, `Trend`, `Pipeline`, `Bars`, `Detail`), `admin.css` |
 | Inquiries API and dashboard stats | `server/src/controllers/inquiryController.js` |
 | Redirects, rewrites, headers | `vercel.json` |
+| Visitor counts (Vercel Web Analytics, `/admin` left out) | `client/src/main.jsx` |
 
 ## Rules
 

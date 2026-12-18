@@ -1,6 +1,7 @@
 import { StrictMode, Suspense, lazy, useEffect } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter, Routes, Route, useNavigate } from 'react-router-dom'
+import { Analytics } from '@vercel/analytics/react'
 import App from './App.jsx'
 
 // The work index and case studies are opened from the home page, so they load on demand too.
@@ -25,6 +26,9 @@ function AdminShortcut() {
   return null
 }
 
+// Vercel Web Analytics counts visitors, not the owner opening the inbox.
+const visitorsOnly = (event) => (new URL(event.url).pathname.startsWith('/admin') ? null : event)
+
 const lazyPage = (Page) => (
   <Suspense fallback={null}>
     <Page />
@@ -42,5 +46,6 @@ createRoot(document.getElementById('root')).render(
         <Route path="/admin" element={lazyPage(AdminPage)} />
       </Routes>
     </BrowserRouter>
+    <Analytics beforeSend={visitorsOnly} />
   </StrictMode>,
 )
