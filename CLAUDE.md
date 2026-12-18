@@ -50,6 +50,8 @@ and `README.md` only for setup, inquiry flow or environment variables.
   `user.email` is already the GitHub no-reply address; a fresh clone needs it set.
 - `robots.txt`, `sitemap.xml`, `llms.txt`, `404.html` and `admin.html` are generated
   by the build. Don't add them to `client/public/`.
+- `client/public/google*.html` proves to Google Search Console that Harshil owns the
+  site. Keep it: deleting it ends the verification.
 - New project: add it to `data.js`, its images to `client/public/work/` and `og/`, and
   its slug to **both** `/work/:slug(...)` lists in `vercel.json` and to `work_atlas.py`
   (run that and `og_cards.cjs`; see `client/scripts/brand/README.md`). "Seven live
