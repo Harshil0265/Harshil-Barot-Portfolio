@@ -69,9 +69,12 @@ function ensureAudio() {
   }
   audio.loop = true
   audio.preload = 'auto'
-  // Fades run through Web Audio: iOS ignores element.volume.
+  // iOS ignores element.volume (it always reads 1), so fades run through Web
+  // Audio there. Only there: starting an audio context can freeze the page for
+  // half a second, right on the visitor's first tap.
+  audio.volume = 0
   const AC = window.AudioContext || window.webkitAudioContext
-  if (AC) {
+  if (audio.volume !== 0 && AC) {
     try {
       ctx = new AC()
       gain = ctx.createGain()
@@ -82,7 +85,6 @@ function ensureAudio() {
       gain = null
     }
   }
-  if (!gain) audio.volume = 0
   setupMediaSession()
   return audio
 }
@@ -97,11 +99,17 @@ function ramp(to, seconds) {
     return
   }
   const token = ++rampToken
+  // No frames to fade over in a hidden tab.
+  if (document.hidden) {
+    audio.volume = to
+    return
+  }
   const from = audio.volume
   const t0 = performance.now()
   const step = (t) => {
     if (token !== rampToken) return
-    const k = Math.min(1, (t - t0) / (seconds * 1000))
+    // A frame's own time can be just before t0.
+    const k = Math.min(1, Math.max(0, (t - t0) / (seconds * 1000)))
     audio.volume = from + (to - from) * k
     if (k < 1) requestAnimationFrame(step)
   }

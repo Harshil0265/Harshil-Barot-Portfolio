@@ -4,7 +4,10 @@
 // atlas). After the loader the tiles fly in from every side of the screen and
 // come together as the face, tinted squares at rest; scrolling breaks it
 // apart, the tiles turn into little rounded work cards and the camera flies
-// through them past six large project cards.
+// through them past the large project cards.
+//
+// Harshil's signature (Signature.js) is a canvas behind this one, driven by
+// `onFrame`.
 //
 // Layers, back to front: stars, an invisible silhouette that keeps the stars
 // from showing through the face, then tiles + project cards (depth-tested).
@@ -15,6 +18,7 @@ const COMMON = `
 precision highp float;
 const float CAM = 2.4;
 const float NEAR = 1.95;
+const float STRAY = 1000.0;
 uniform vec2 uTilt;
 uniform vec2 uCenter;
 uniform vec2 uRes;
@@ -63,10 +67,16 @@ varying float vShape;
 varying float vMix;
 varying float vShade;
 varying vec2 vTile;
+varying float vSolid;
 
 void main() {
   vec3 home = vec3(aPos.xy + vec2(0.0, uPortraitY), aPos.z);
-  vTile = vec2(mod(aTile, uGrid.x), floor(aTile / uGrid.x));
+  // Stray pixels round the face (tile + STRAY) only add light, so the dim ones
+  // don't speck the signature behind them; they turn solid as they become cards.
+  float stray = step(STRAY - 0.5, aTile);
+  float tile = aTile - stray * STRAY;
+  vSolid = 1.0 - stray;
+  vTile = vec2(mod(tile, uGrid.x), floor(tile / uGrid.x));
   float flick = 0.84 + 0.16 * sin(uTime * (1.4 + aRand.y * 4.0) + aRand.z * 40.0);
   float w;
 
@@ -130,6 +140,7 @@ void main() {
   // Pixels still in flight glow a little brighter.
   vColor = (aColor * (flick + scan * 0.9) + spark * 0.75) * (1.0 + (1.0 - e) * 0.5);
   vMix = 1.0 - s * swarm;
+  vSolid = max(vSolid, s * swarm);
   // Thumbnails deep in the cloud sit back in the dark; near ones are bright.
   vShade = mix(1.0, mix(0.3, 1.0, smoothstep(NEAR - uRange, 0.4, zr)), s * swarm);
   vShape = s * swarm;
@@ -158,6 +169,7 @@ varying float vShape;
 varying float vMix;
 varying float vShade;
 varying vec2 vTile;
+varying float vSolid;
 
 void main() {
   if (uOccluder > 0.5) {
@@ -176,7 +188,7 @@ void main() {
   vec3 tex = texture2D(uAtlas, vTile * uAtlasCell + uTileInset + local * uTileUV).rgb;
   // In the face, the portrait sets the tone and the tile tints it.
   vec3 face = vColor * mix(vec3(1.0), tex * 1.3, 0.45);
-  gl_FragColor = vec4(mix(tex * vShade, face, vMix) * vAlpha, vAlpha);
+  gl_FragColor = vec4(mix(tex * vShade, face, vMix) * vAlpha, vAlpha * vSolid);
 }`
 
 const CARD_VERT = `${COMMON}
@@ -264,6 +276,8 @@ const CARD_OFFSETS = [
 const BG = [10 / 255, 10 / 255, 10 / 255]
 // Share of portrait cells that keep flying in to join the finished face.
 const STREAM_SHARE = 0.03
+// Added to a stray pixel's tile number; the same constant is in the shader.
+const STRAY = 1000
 
 const clamp01 = (v) => Math.min(1, Math.max(0, v))
 const lerp = (a, b, t) => a + (b - a) * t
@@ -366,7 +380,7 @@ function samplePortrait(img, rows) {
   const tiles = make()
   const occ = make()
 
-  const push = (set, x, y, z, rgb) => {
+  const push = (set, x, y, z, rgb, stray = 0) => {
     set.pos.push((x / cols - 0.5) * aspect, 0.5 - y / rows, z)
     set.col.push(rgb[0], rgb[1], rgb[2])
     set.rnd.push(rand(), rand(), rand(), rand())
@@ -376,7 +390,7 @@ function samplePortrait(img, rows) {
     const th = rand() * Math.PI * 2
     // Mostly small thumbnails, with the odd larger card among them.
     set.swarm.push(Math.cos(th) * r * 1.45, Math.sin(th) * r * 0.8, rand(), 0.6 + Math.pow(rand(), 3) * 2.4)
-    set.tile.push(Math.floor(rand() * TILE_COUNT))
+    set.tile.push(Math.floor(rand() * TILE_COUNT) + stray)
   }
 
   for (let y = 0; y < rows; y++) {
@@ -398,10 +412,10 @@ function samplePortrait(img, rows) {
         if (near > 0.5 && rand() < 0.07) {
           const acc = ACCENTS[(rand() * ACCENTS.length) | 0]
           const v = 0.12 + rand() * 0.25
-          push(tiles, x, y, (rand() - 0.5) * 0.2, rand() < 0.5 ? acc.map((c) => c * v) : [v, v, v])
+          push(tiles, x, y, (rand() - 0.5) * 0.2, rand() < 0.5 ? acc.map((c) => c * v) : [v, v, v], STRAY)
         } else if (rand() < 0.004) {
           const v = 0.08 + rand() * 0.12
-          push(tiles, x, y, (rand() - 0.5) * 0.4, [v, v, v])
+          push(tiles, x, y, (rand() - 0.5) * 0.4, [v, v, v], STRAY)
         }
         continue
       }
@@ -596,7 +610,7 @@ export class Scene {
     this.state.hero = p
   }
 
-  // Fly-through scroll (0..1) across the six cards.
+  // Fly-through scroll (0..1) across the project cards.
   setWork(p) {
     this.state.work = p
   }
@@ -659,6 +673,7 @@ export class Scene {
     s.shift = lerp(s.shift, this.boxShift(), k * 0.55)
 
     this.render((now - this.start) / 1000)
+    this.onFrame?.(now, s)
     this.emit()
     this.raf = requestAnimationFrame(this.loop)
   }

@@ -31,8 +31,15 @@ export default function App() {
   const [phase, setPhase] = useState(returning ? 'done' : 'loading')
   // The box on the left: null, or { view: selected | about | contact | project, slug }.
   const [box, setBox] = useState(null)
+  // The opening: the portrait forms and the signature is written; then
+  // (`opened`) the signature gives way to the name, followed by the copy and the
+  // button; then (`settled`) the header. Coming back to the page skips all of it.
+  const [opened, setOpened] = useState(returning)
+  const [settled, setSettled] = useState(returning)
   const boxRef = useRef(box)
   const closeBox = useCallback(() => setBox(null), [])
+  const open = useCallback(() => setOpened(true), [])
+  const settle = useCallback(() => setSettled(true), [])
   const openView = useCallback((view) => setBox({ view }), [])
   const openProject = useCallback((slug) => setBox({ view: 'project', slug }), [])
   const started = phase !== 'loading'
@@ -138,6 +145,31 @@ export default function App() {
     }
   }, [])
 
+  // Someone who scrolls, taps or types during the opening gets the rest, header
+  // included, straight away.
+  useEffect(() => {
+    if (!started || settled) return
+    const skip = () => {
+      open()
+      settle()
+    }
+    const onScroll = () => window.scrollY > 4 && skip()
+    const events = ['wheel', 'touchmove', 'pointerdown', 'keydown']
+    events.forEach((e) => window.addEventListener(e, skip, { passive: true }))
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => {
+      events.forEach((e) => window.removeEventListener(e, skip))
+      window.removeEventListener('scroll', onScroll)
+    }
+  }, [started, settled, open, settle])
+
+  // And nothing waits for ever if something holds the signature up.
+  useEffect(() => {
+    if (!started || opened) return
+    const timer = setTimeout(open, 9000)
+    return () => clearTimeout(timer)
+  }, [started, opened, open])
+
   const reveal = () => {
     visit.introSeen = true
     setPhase('intro')
@@ -154,10 +186,10 @@ export default function App() {
         Skip to work
       </a>
       <div className="grain" aria-hidden="true" />
-      <SceneCanvas play={started} boxed={!!box} />
-      <Header intro={started} logoVisible={phase === 'done'} />
+      <SceneCanvas play={started} boxed={!!box} sign={!returning} onSigned={open} unsign={opened} />
+      <Header intro={started && settled} logoVisible={phase === 'done'} />
       <main>
-        <Hero intro={started} />
+        <Hero intro={started} opened={opened} onSettled={settle} />
         <Selected onOpen={openProject} />
       </main>
       <Box state={box} onView={openView} onPick={pickProject} onClose={closeBox} />

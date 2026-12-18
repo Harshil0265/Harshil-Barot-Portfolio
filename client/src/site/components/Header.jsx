@@ -10,19 +10,21 @@ export default function Header({ intro, logoVisible, base }) {
   const [menuOpen, setMenuOpen] = useState(false)
 
   useLayoutEffect(() => {
-    gsap.set(root.current.querySelectorAll('.hdr__meta .mask__in, .hdr__menu-btn .mask__in'), { yPercent: 110 })
+    gsap.set(root.current.querySelectorAll('.hdr__meta .mask__in, .hdr__menu-btn .mask__in'), { yPercent: -115 })
+    gsap.set(root.current.querySelectorAll('.hdr__sound-m'), { autoAlpha: 0 })
   }, [])
 
   useEffect(() => {
     if (!intro) return
     const ctx = gsap.context(() => {
-      gsap.to('.hdr__meta .mask__in, .hdr__menu-btn .mask__in', {
-        yPercent: 0,
-        duration: 1.2,
-        ease: 'expo.out',
-        stagger: 0.05,
-        delay: 0.35,
+      // Drops in from the top edge, column by column: value first, then the
+      // label settles above it.
+      const tl = gsap.timeline({ delay: 0.1 })
+      gsap.utils.toArray('.hdr__meta, .hdr__menu-btn').forEach((col, i) => {
+        const lines = [...col.querySelectorAll('.mask__in')].reverse()
+        tl.to(lines, { yPercent: 0, duration: 1.1, ease: 'power4.out', stagger: 0.09 }, i * 0.11)
       })
+      tl.to('.hdr__sound-m', { autoAlpha: 1, duration: 0.8 }, 0.2)
       // "Currently" and "Based in" bow out once the hero is behind us.
       const el = root.current
       ScrollTrigger.create({
