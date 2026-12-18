@@ -14,18 +14,17 @@ from pathlib import Path
 
 from PIL import Image
 
-SLUGS = ["an-uniforms", "ripper", "pax-immigration", "chaibugs", "shabdsetu", "akshar-nirmaan"]
+SLUGS = ["patel-foods", "an-uniforms", "ripper", "pax-immigration", "chaibugs", "shabdsetu", "akshar-nirmaan"]
 CELL_W, CELL_H = 256, 160
 TILE_W, TILE_H = 240, 150
 COLS, ROWS = 8, 12
-PER_PROJECT = COLS * ROWS // len(SLUGS)  # 16
 
 work = Path(sys.argv[1])
 rng = random.Random(7)
 
 
-def crops(w, h):
-    """Full frame, a 3x3 grid at 1.6x zoom, then six tighter close-ups."""
+def crops(w, h, count):
+    """Full frame, a 3x3 grid at 1.6x zoom, then tighter close-ups."""
     out = [(0, 0, w, h)]
     cw, ch = w / 1.6, h / 1.6
     for gy in range(3):
@@ -34,7 +33,7 @@ def crops(w, h):
             y = (h - ch) * gy / 2
             out.append((x, y, x + cw, y + ch))
     cw, ch = w / 2.6, h / 2.6
-    while len(out) < PER_PROJECT:
+    while len(out) < count:
         x = rng.uniform(0, w - cw)
         y = rng.uniform(0, h - ch)
         out.append((x, y, x + cw, y + ch))
@@ -44,9 +43,11 @@ def crops(w, h):
 atlas = Image.new("RGB", (2048, 2048), (10, 10, 10))
 gx0, gy0 = (CELL_W - TILE_W) // 2, (CELL_H - TILE_H) // 2
 i = 0
-for slug in SLUGS:
+for n, slug in enumerate(SLUGS):
     img = Image.open(work / f"{slug}.webp").convert("RGB")
-    for box in crops(*img.size):
+    # Every cell has to be filled, so the projects share them as evenly as they can.
+    count = COLS * ROWS * (n + 1) // len(SLUGS) - i
+    for box in crops(*img.size, count):
         tile = img.crop(tuple(round(v) for v in box)).resize((TILE_W, TILE_H), Image.LANCZOS)
         # Smear edges into the gutter: stretch the tile over the whole cell, then paste it sharp.
         cell = tile.resize((CELL_W, CELL_H), Image.BILINEAR)

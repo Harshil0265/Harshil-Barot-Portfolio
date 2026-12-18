@@ -105,7 +105,7 @@ function SelectedView({ onPick }) {
     <>
       <h2 className="view__title">A few to start with.</h2>
       <p className="view__lead">
-        Six live projects, each one a business I helped launch or grow online. Pick one and the flight takes you straight to it.
+        Seven live projects, each one a business I helped launch or grow online. Pick one and the flight takes you straight to it.
       </p>
       <ul className="picks">
         {PROJECTS.map((p, i) => (

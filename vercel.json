@@ -41,7 +41,7 @@
       "permanent": true
     },
     {
-      "source": "/work/:slug(an-uniforms|ripper|pax-immigration|chaibugs|shabdsetu|akshar-nirmaan).html",
+      "source": "/work/:slug(patel-foods|an-uniforms|ripper|pax-immigration|chaibugs|shabdsetu|akshar-nirmaan).html",
       "destination": "/work/:slug",
       "permanent": true
     },
@@ -61,7 +61,7 @@
       "destination": "/work.html"
     },
     {
-      "source": "/work/:slug(an-uniforms|ripper|pax-immigration|chaibugs|shabdsetu|akshar-nirmaan)",
+      "source": "/work/:slug(patel-foods|an-uniforms|ripper|pax-immigration|chaibugs|shabdsetu|akshar-nirmaan)",
       "destination": "/work/:slug.html"
     },
     {

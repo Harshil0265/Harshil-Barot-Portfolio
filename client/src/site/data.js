@@ -31,6 +31,30 @@ export const NAV = [
 // public/work/<slug>/ for the project panel and the case study gallery.
 export const PROJECTS = [
   {
+    slug: 'patel-foods',
+    title: 'Patel Foods',
+    tagline: 'famous in Vadodara',
+    type: 'Street-Food Brand',
+    industry: 'Food & Beverage',
+    year: '2026',
+    url: 'https://patel-foods.vercel.app/',
+    stack: ['React', 'GSAP', 'Node.js', 'Express'],
+    services: ['Web design', 'Frontend', 'Motion & interaction', 'Backend & API', 'Admin dashboard', 'Local SEO'],
+    summary:
+      'A Vadodara street-food favourite brought online: a thal you can spin, the full menu, catering and franchise enquiries, and a dashboard for the kitchen.',
+    intro: [
+      'Patel Foods serves Vadodara’s street-food classics, from vada pav and dabeli to dhokla and papdi no lot, at two counters in Samta and Alkapuri. The website had to make people hungry before they read a word, so it opens on a steel thal that turns from dish to dish, the whole page changing colour with the plate.',
+      'Behind the appetite is a working business tool. Catering, bulk-order and franchise enquiries come in through one guided slip, and a private dashboard keeps enquiries, newsletter sign-ups and the menu in one place. I designed and built all of it with my studio, Akshar Nirmaan, from the opening animation to the API.',
+    ],
+    features: [
+      ['A thal that turns', 'Six signature plates on a steel thal you can drag, each with its own colour and story.'],
+      ['One enquiry slip', 'Catering, bulk orders, franchise and feedback, each asked only what it needs.'],
+      ['Kitchen dashboard', 'Enquiries, subscribers, prices and availability, all managed from one place.'],
+      ['Found in the city', 'Both counters and every dish marked up for Google, maps and AI search.'],
+    ],
+    shots: [5, 3],
+  },
+  {
     slug: 'an-uniforms',
     title: 'AN Uniforms',
     tagline: 'dressed for business',
@@ -240,7 +264,7 @@ export const FAQ = [
   },
   {
     q: 'Which industries does Harshil Barot work with?',
-    a: 'Businesses of every size and industry, from early-stage startups to established companies. Clients include AN Uniforms (B2B apparel), Pax Immigration (immigration services), ChaiBugs Cafe (food and beverage), ShabdSetu (education) and Ripper (media tools).',
+    a: 'Businesses of every size and industry, from early-stage startups to established companies. Clients include Patel Foods (street food), AN Uniforms (B2B apparel), Pax Immigration (immigration services), ChaiBugs Cafe (food and beverage), ShabdSetu (education) and Ripper (media tools).',
   },
   {
     q: `Does ${site.company.name} help businesses grow offline as well as online?`,

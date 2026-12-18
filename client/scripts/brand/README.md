@@ -17,6 +17,10 @@ python scripts/brand/trace_logo.py path/to/logo.png src/site/logoPaths.js
 # Project screenshots (public/work/<slug>.webp) -> public/work/atlas.webp
 # (the tiles the hero portrait breaks into; rerun after changing a screenshot)
 python scripts/brand/work_atlas.py public/work
+
+# Signature (Herr Von Muellerhoff, a free Google font) -> src/site/signaturePaths.js
+# (letter outlines and the pen strokes that write them); also needs: pip install fonttools
+python scripts/brand/signature.py path/to/HerrVonMuellerhoff-Regular.ttf src/site/signaturePaths.js
 ```
 
 `trace_logo.py` also writes `logo_preview.svg` beside itself so the result can
@@ -32,7 +36,8 @@ site being served in another terminal:
 ```bash
 npm run build && npx vite preview --port 4173
 npm i --no-save puppeteer-core
-CHROME="/path/to/chrome" node scripts/brand/og_cards.cjs
+CHROME="/path/to/chrome" node scripts/brand/og_cards.cjs                  # all of them
+CHROME="/path/to/chrome" node scripts/brand/og_cards.cjs work patel-foods # or only some
 ```
 
 Case study galleries read `public/work/<slug>/d1.webp …` (desktop, 1600x1000)

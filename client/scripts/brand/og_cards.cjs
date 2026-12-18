@@ -53,6 +53,7 @@ const workCard = (projects) =>
     `<div class="side"><p class="kind">Selected work</p><h1 style="font-size:112px">The work.</h1><p class="line">Websites, products and brands</p></div>
      ${projects
        .slice(0, 3)
+       .reverse() // the first project goes in front
        .map((p, i) => {
          const place = [
            'left:640px;top:40px;transform:rotate(3deg)',
@@ -77,6 +78,8 @@ async function shootCard(page, name, html) {
 async function shootHome(browser, company) {
   const page = await browser.newPage()
   await page.setViewport({ width: 1200, height: 630 })
+  // Skips the opening: the hero is shown finished, without the signature.
+  await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }])
   await page.goto(`${BASE}/`, { waitUntil: 'networkidle2' })
   await page.waitForFunction(() => !document.querySelector('.loader'), { timeout: 30000 })
   await page.addStyleTag({
@@ -101,11 +104,14 @@ async function shootHome(browser, company) {
   const { PROJECTS, PROFILE } = loadData()
   fs.mkdirSync(OUT, { recursive: true })
   const browser = await puppeteer.launch({ executablePath: process.env.CHROME, headless: true })
-  await shootHome(browser, PROFILE.company.name)
+  // Names on the command line (home, work or a slug) make only those.
+  const only = process.argv.slice(2)
+  const want = (name) => !only.length || only.includes(name)
+  if (want('home')) await shootHome(browser, PROFILE.company.name)
   const page = await browser.newPage()
   await page.setViewport({ width: 1200, height: 630 })
-  await shootCard(page, 'work', workCard(PROJECTS))
-  for (const p of PROJECTS) await shootCard(page, p.slug, projectCard(p))
+  if (want('work')) await shootCard(page, 'work', workCard(PROJECTS))
+  for (const p of PROJECTS) if (want(p.slug)) await shootCard(page, p.slug, projectCard(p))
   await browser.close()
   for (const f of fs.readdirSync(OUT)) console.log(f.padEnd(24), `${Math.round(fs.statSync(path.join(OUT, f)).size / 1024)} KB`)
 })().catch((e) => {
